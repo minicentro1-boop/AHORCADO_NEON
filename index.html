@@ -284,7 +284,6 @@
       text-align: center;
     }
 
-    /* Responsivo para móviles */
     @media (max-width: 600px) {
       .game-container {
         flex-direction: column;
@@ -361,15 +360,15 @@
   </footer>
 
   <script>
-    // --- DICCIONARIO DE PALABRAS POR CATEGORÍA ---
+    // --- DICCIONARIO DE PALABRAS EXCLUSIVAMENTE EN ESPAÑOL ---
     const PALABRAS = {
-      general: ["COMPUTADORA", "ASTRONAUTA", "MARIPOSA", "CHOCOLATE", "GUITARRA", "TELEFONO", "UNIVERSO"],
-      animales: ["ELEFANTE", "JIRAFA", "LEOPARDO", "CANGURO", "DELFIN", "TIBURON", "GUACAMAYO", "TORTOA"],
-      nombres: ["HUMBERTO", "CAROLINA", "ALEJANDRO", "GABRIELA", "BEATRIZ", "FERNANDO", "VALENTINA"],
-      cosas: ["TELEVISOR", "ESPEJO", "LINTERNA", "CUADERNO", "RELOJ", "MOHILA", "SOMBRILLA"],
-      ciudades: ["BOGOTA", "MADRID", "LONDRES", "TOKIO", "BUENOS AIRES", "PARIS", "LIMA"],
-      paises: ["COLOMBIA", "ALEMANIA", "ARGENTINA", "JAPON", "MEXICO", "CANADA", "FRANCIA"],
-      colores: ["AMARILLO", "AZUL", "ROJO", "VERDE", "VIOLETA", "NARANJA", "DORADO"]
+      general: ["COMPUTADORA", "ASTRONAUTA", "MARIPOSA", "CHOCOLATE", "GUITARRA", "TELEFONO", "UNIVERSO", "MONAÑA", "CANDADO", "ENCICLOPEDIA"],
+      animales: ["ELEFANTE", "JIRAFA", "LEOPARDO", "CANGURO", "DELFIN", "TIBURON", "GUACAMAYO", "TORTOA", "ARDILLA", "PENGUINO"],
+      nombres: ["HUMBERTO", "CAROLINA", "ALEJANDRO", "GABRIELA", "BEATRIZ", "FERNANDO", "VALENTINA", "RODRIGO", "SANTIAGO", "MERCEDES"],
+      cosas: ["TELEVISOR", "ESPEJO", "LINTERNA", "CUADERNO", "RELOJ", "MOCHILA", "SOMBRILLA", "LAMPARA", "SILLON", "BOTELLA"],
+      ciudades: ["BOGOTA", "MADRID", "LONDRES", "TOKIO", "BUENOS AIRES", "PARIS", "LIMA", "BARCELONA", "QUITO", "SEVILLA"],
+      paises: ["COLOMBIA", "ALEMANIA", "ARGENTINA", "JAPON", "MEXICO", "CANADA", "FRANCIA", "ESPAÑA", "BOLIVIA", "URUGUAY"],
+      colores: ["AMARILLO", "AZUL", "ROJO", "VERDE", "VIOLETA", "NARANJA", "DORADO", "BLANCO", "PURPURA", "PLATEADO"]
     };
 
     // --- ESTADO DEL JUEGO ---
@@ -413,8 +412,8 @@
     }
 
     function sonidoAcierto() {
-      reproducirTono(523.25, 'sine', 0.15); // C5
-      setTimeout(() => reproducirTono(659.25, 'sine', 0.2), 100); // E5
+      reproducirTono(523.25, 'sine', 0.15);
+      setTimeout(() => reproducirTono(659.25, 'sine', 0.2), 100);
     }
 
     function sonidoError() {
@@ -449,7 +448,7 @@
     }
 
     function dibujarHorca() {
-      ctx.strokeStyle = '#00f0ff'; // Cian neón
+      ctx.strokeStyle = '#00f0ff';
       ctx.lineWidth = 4;
       ctx.shadowColor = '#00f0ff';
       ctx.shadowBlur = 10;
@@ -481,17 +480,15 @@
 
       // Cuerda y Nudo visible
       if (errores >= 1) {
-        ctx.strokeStyle = '#ffea00'; // Amarillo neón
+        ctx.strokeStyle = '#ffea00';
         ctx.shadowColor = '#ffea00';
         ctx.shadowBlur = 8;
         
-        // Cuerda
         ctx.beginPath();
         ctx.moveTo(200, 40);
         ctx.lineTo(200, 80);
         ctx.stroke();
 
-        // Nudo de la horca
         ctx.beginPath();
         ctx.arc(200, 83, 5, 0, Math.PI * 2);
         ctx.fillStyle = '#ffea00';
@@ -500,18 +497,18 @@
     }
 
     function dibujarCalavera(x, y, conLengua, conX) {
-      ctx.strokeStyle = '#00ff66'; // Verde neón
+      ctx.strokeStyle = '#00ff66';
       ctx.fillStyle = '#00ff66';
       ctx.shadowColor = '#00ff66';
       ctx.shadowBlur = 10;
       ctx.lineWidth = 3;
 
-      // Contorno de la cabeza (Calavera)
+      // Cabeza
       ctx.beginPath();
       ctx.arc(x, y, 22, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Mandíbula inferior
+      // Mandíbula
       ctx.beginPath();
       ctx.rect(x - 12, y + 14, 24, 10);
       ctx.stroke();
@@ -525,28 +522,24 @@
 
       // Ojos
       if (conX) {
-        // Ojos tipo 'X' (Derrota)
         ctx.strokeStyle = '#ff007f';
         ctx.shadowColor = '#ff007f';
-        // Izquierdo
         ctx.beginPath();
         ctx.moveTo(x - 12, y - 8); ctx.lineTo(x - 4, y);
         ctx.moveTo(x - 4, y - 8); ctx.lineTo(x - 12, y);
         ctx.stroke();
-        // Derecho
         ctx.beginPath();
         ctx.moveTo(x + 4, y - 8); ctx.lineTo(x + 12, y);
         ctx.moveTo(x + 12, y - 8); ctx.lineTo(x + 4, y);
         ctx.stroke();
       } else {
-        // Ojos normales vacíos de calavera
         ctx.beginPath();
         ctx.arc(x - 8, y - 4, 5, 0, Math.PI * 2);
         ctx.arc(x + 8, y - 4, 5, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Nariz (triángulo invertido)
+      // Nariz
       ctx.beginPath();
       ctx.moveTo(x, y + 4);
       ctx.lineTo(x - 3, y + 9);
@@ -554,9 +547,9 @@
       ctx.closePath();
       ctx.fill();
 
-      // Lengua afuera (Derrota)
+      // Lengua afuera
       if (conLengua) {
-        ctx.fillStyle = '#ff007f'; // Rosa neón
+        ctx.fillStyle = '#ff007f';
         ctx.shadowColor = '#ff007f';
         ctx.beginPath();
         ctx.ellipse(x + 8, y + 22, 6, 12, Math.PI / 4, 0, Math.PI * 2);
@@ -570,14 +563,12 @@
       ctx.shadowBlur = 10;
       ctx.lineWidth = 3;
 
-      // Torso / Columna (Error 3)
       if (numErrores >= 3) {
         ctx.beginPath();
         ctx.moveTo(x, y + 24);
         ctx.lineTo(x, y + 100);
         ctx.stroke();
 
-        // Costillas
         ctx.beginPath();
         ctx.moveTo(x - 12, y + 40); ctx.lineTo(x + 12, y + 40);
         ctx.moveTo(x - 10, y + 55); ctx.lineTo(x + 10, y + 55);
@@ -585,7 +576,6 @@
         ctx.stroke();
       }
 
-      // Brazo Izquierdo (Error 4)
       if (numErrores >= 4) {
         ctx.beginPath();
         ctx.moveTo(x, y + 40);
@@ -593,7 +583,6 @@
         ctx.stroke();
       }
 
-      // Brazo Derecho (Error 5)
       if (numErrores >= 5) {
         ctx.beginPath();
         ctx.moveTo(x, y + 40);
@@ -601,14 +590,12 @@
         ctx.stroke();
       }
 
-      // Piernas (Error 6)
       if (numErrores >= 6) {
-        // Pierna Izq
         ctx.beginPath();
         ctx.moveTo(x, y + 100);
         ctx.lineTo(x - 22, y + 150);
         ctx.stroke();
-        // Pierna Der
+
         ctx.beginPath();
         ctx.moveTo(x, y + 100);
         ctx.lineTo(x + 22, y + 150);
@@ -623,13 +610,11 @@
       ctx.shadowBlur = 12;
       ctx.lineWidth = 2;
 
-      // Globito
       ctx.beginPath();
       ctx.roundRect(x, y, 100, 40, 10);
       ctx.fill();
       ctx.stroke();
 
-      // Texto
       ctx.fillStyle = color;
       ctx.font = 'bold 16px "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
@@ -656,7 +641,6 @@
     function animarBaileVictoria() {
       limpiarCanvas();
       
-      // Dibujar la horca sin cuerda (salvado)
       ctx.strokeStyle = '#00f0ff';
       ctx.lineWidth = 4;
       ctx.shadowColor = '#00f0ff';
@@ -665,29 +649,24 @@
       ctx.beginPath(); ctx.moveTo(70, 330); ctx.lineTo(70, 40); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(68, 40); ctx.lineTo(200, 40); ctx.stroke();
 
-      // Movimientos del baile
       frameBaile += 0.12;
       let offsetX = Math.sin(frameBaile) * 20;
       let offsetY = Math.abs(Math.cos(frameBaile)) * -15;
       let posX = 200 + offsetX;
       let posY = 200 + offsetY;
 
-      // Calavera sonriente bailando
       dibujarCalavera(posX, posY, false, false);
 
-      // Cuerpo bailando
       ctx.strokeStyle = '#00ff66';
       ctx.shadowColor = '#00ff66';
       ctx.shadowBlur = 10;
       ctx.lineWidth = 3;
 
-      // Columna
       ctx.beginPath();
       ctx.moveTo(posX, posY + 24);
       ctx.lineTo(posX, posY + 80);
       ctx.stroke();
 
-      // Brazos arriba celebrando
       let brazoY = Math.sin(frameBaile * 2) * 10;
       ctx.beginPath();
       ctx.moveTo(posX, posY + 35);
@@ -699,7 +678,6 @@
       ctx.lineTo(posX + 30, posY + 10 - brazoY);
       ctx.stroke();
 
-      // Piernas bailando
       ctx.beginPath();
       ctx.moveTo(posX, posY + 80);
       ctx.lineTo(posX - 20, posY + 120);
@@ -710,7 +688,6 @@
       ctx.lineTo(posX + 20 + Math.sin(frameBaile) * 10, posY + 120);
       ctx.stroke();
 
-      // Bocadillo "¡Ja, ja, ja!"
       dibujarBocadilloTexto(posX - 50, posY - 50, "¡Ja, ja, ja!", "#ffea00");
 
       if (juegoTerminado) {
@@ -823,11 +800,9 @@
       }
     });
 
-    // Eventos
     categorySelect.addEventListener('change', iniciarJuego);
     resetBtn.addEventListener('click', iniciarJuego);
 
-    // Iniciar automáticamente al cargar
     iniciarJuego();
   </script>
 </body>
