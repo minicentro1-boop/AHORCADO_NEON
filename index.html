@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ahorcado Neón Interactivo</title>
+  <style>
+    :root {
+      --bg-color: #08080c;
+      --card-bg: #12121c;
+      --neon-green: #00ff66;
+      --neon-cyan: #00f0ff;
+      --neon-pink: #ff007f;
+      --neon-yellow: #ffea00;
+      --text-muted: #8a8aa3;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px;
+      overflow-x: hidden;
+    }
+
+    /* Encabezado */
+    header {
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 15px;
+      margin-bottom: 10px;
+    }
+
+    .title-box h1 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      color: var(--neon-cyan);
+      text-shadow: 0 0 10px var(--neon-cyan), 0 0 20px rgba(0, 240, 255, 0.4);
+      letter-spacing: 2px;
+    }
+
+    .top-buttons {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn-top {
+      background: transparent;
+      border: 2px solid var(--neon-pink);
+      color: var(--neon-pink);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 0 8px var(--neon-pink);
+      transition: all 0.2s ease;
+    }
+
+    .btn-top:hover {
+      background: var(--neon-pink);
+      color: #000;
+      box-shadow: 0 0 15px var(--neon-pink);
+    }
+
+    .btn-top.sound-btn {
+      border-color: var(--neon-yellow);
+      color: var(--neon-yellow);
+      box-shadow: 0 0 8px var(--neon-yellow);
+    }
+
+    .btn-top.sound-btn:hover {
+      background: var(--neon-yellow);
+      color: #000;
+      box-shadow: 0 0 15px var(--neon-yellow);
+    }
+
+    /* Layout principal */
+    .game-container {
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      align-items: stretch;
+      flex: 1;
+    }
+
+    /* Columna de dibujo */
+    .canvas-card {
+      background-color: var(--card-bg);
+      border: 2px solid var(--neon-cyan);
+      border-radius: 16px;
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1 1 340px;
+      max-width: 480px;
+      position: relative;
+    }
+
+    canvas {
+      background: #000000;
+      border-radius: 10px;
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Columna de juego */
+    .play-card {
+      background-color: var(--card-bg);
+      border: 2px solid var(--neon-green);
+      border-radius: 16px;
+      box-shadow: 0 0 15px rgba(0, 255, 102, 0.2);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      flex: 1 1 450px;
+      gap: 15px;
+    }
+
+    /* Selector de categoría */
+    .category-box {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .category-box label {
+      color: var(--neon-yellow);
+      font-weight: bold;
+      font-size: 1rem;
+    }
+
+    select {
+      background: #000;
+      color: var(--neon-yellow);
+      border: 2px solid var(--neon-yellow);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      outline: none;
+      cursor: pointer;
+      box-shadow: 0 0 5px var(--neon-yellow);
+    }
+
+    /* Palabra secreta */
+    .word-display {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 15px 0;
+      min-height: 55px;
+      align-items: center;
+    }
+
+    .letter-slot {
+      width: 38px;
+      height: 48px;
+      border-bottom: 4px solid var(--neon-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #fff;
+      text-shadow: 0 0 8px #fff;
+    }
+
+    /* Mensaje de estado */
+    .status-message {
+      font-size: 1.2rem;
+      font-weight: bold;
+      text-align: center;
+      min-height: 30px;
+    }
+
+    /* Teclado en pantalla */
+    .keyboard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .key-btn {
+      background: #181828;
+      border: 2px solid var(--neon-pink);
+      color: var(--neon-pink);
+      width: 38px;
+      height: 42px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: 0 0 5px rgba(255, 0, 127, 0.3);
+    }
+
+    .key-btn:hover:not(:disabled) {
+      background: var(--neon-pink);
+      color: #000;
+      box-shadow: 0 0 12px var(--neon-pink);
+      transform: translateY(-2px);
+    }
+
+    .key-btn:disabled {
+      opacity: 0.3;
+      border-color: #555;
+      color: #777;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .key-btn.correct {
+      background: var(--neon-green) !important;
+      border-color: var(--neon-green) !important;
+      color: #000 !important;
+      box-shadow: 0 0 10px var(--neon-green) !important;
+      opacity: 1 !important;
+    }
+
+    .key-btn.wrong {
+      background: #3a0015 !important;
+      border-color: #ff0044 !important;
+      color: #ff0044 !important;
+      opacity: 0.4 !important;
+    }
+
+    /* Botón Reiniciar */
+    .btn-reset {
+      background: var(--neon-green);
+      color: #000;
+      border: none;
+      padding: 10px 24px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-radius: 25px;
+      cursor: pointer;
+      box-shadow: 0 0 12px var(--neon-green);
+      transition: all 0.2s ease;
+    }
+
+    .btn-reset:hover {
+      box-shadow: 0 0 22px var(--neon-green);
+      transform: scale(1.05);
+    }
+
+    footer {
+      margin-top: 15px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    /* Responsivo para móviles */
+    @media (max-width: 600px) {
+      .game-container {
+        flex-direction: column;
+      }
+      .letter-slot {
+        width: 28px;
+        height: 38px;
+        font-size: 1.3rem;
+      }
+      .key-btn {
+        width: 32px;
+        height: 38px;
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-box">
+      <h1>AHORCADO NEÓN</h1>
+    </div>
+    <div class="top-buttons">
+      <!-- Botón Volver a Inicio -->
+      <a href="https://imaginhello.wixsite.com/imaginhellofotos" target="_blank" class="btn-top">
+        🏠 Inicio
+      </a>
+      <!-- Botón de Sonido -->
+      <button id="soundBtn" class="btn-top sound-btn">
+        🔊 Sonido
+      </button>
+    </div>
+  </header>
+
+  <div class="game-container">
+    <!-- Columna Izquierda: Canvas del Dibujo -->
+    <div class="canvas-card">
+      <canvas id="ahorcadoCanvas" width="320" height="360"></canvas>
+    </div>
+
+    <!-- Columna Derecha: Panel del Juego -->
+    <div class="play-card">
+      <!-- Selección de Categoría -->
+      <div class="category-box">
+        <label for="categorySelect">Categoría:</label>
+        <select id="categorySelect">
+          <option value="general">General</option>
+          <option value="animales">Animales</option>
+          <option value="nombres">Nombres</option>
+          <option value="cosas">Cosas</option>
+          <option value="ciudades">Ciudades</option>
+          <option value="paises">Países</option>
+          <option value="colores">Colores</option>
+        </select>
+      </div>
+
+      <!-- Espacio para la palabra secreta -->
+      <div id="wordDisplay" class="word-display"></div>
+
+      <!-- Estado de juego / Mensajes -->
+      <div id="statusMessage" class="status-message"></div>
+
+      <!-- Teclado en pantalla -->
+      <div id="keyboard" class="keyboard"></div>
+
+      <!-- Botón para Reiniciar -->
+      <button id="resetBtn" class="btn-reset">🎮 Nueva Palabra</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>Usa las teclas de tu teclado o toca los botones de la pantalla para jugar.</p>
+  </footer>
+
+  <script>
+    // --- DICCIONARIO DE PALABRAS POR CATEGORÍA ---
+    const PALABRAS = {
+      general: ["COMPUTADORA", "ASTRONAUTA", "MARIPOSA", "CHOCOLATE", "GUITARRA", "TELEFONO", "UNIVERSO"],
+      animales: ["ELEFANTE", "JIRAFA", "LEOPARDO", "CANGURO", "DELFIN", "TIBURON", "GUACAMAYO", "TORTOA"],
+      nombres: ["HUMBERTO", "CAROLINA", "ALEJANDRO", "GABRIELA", "BEATRIZ", "FERNANDO", "VALENTINA"],
+      cosas: ["TELEVISOR", "ESPEJO", "LINTERNA", "CUADERNO", "RELOJ", "MOHILA", "SOMBRILLA"],
+      ciudades: ["BOGOTA", "MADRID", "LONDRES", "TOKIO", "BUENOS AIRES", "PARIS", "LIMA"],
+      paises: ["COLOMBIA", "ALEMANIA", "ARGENTINA", "JAPON", "MEXICO", "CANADA", "FRANCIA"],
+      colores: ["AMARILLO", "AZUL", "ROJO", "VERDE", "VIOLETA", "NARANJA", "DORADO"]
+    };
+
+    // --- ESTADO DEL JUEGO ---
+    let categoriaActual = "general";
+    let palabraSecreta = "";
+    let letrasAdivinadas = new Set();
+    let errores = 0;
+    const maxErrores = 6;
+    let juegoTerminado = false;
+    let sonidoActivo = true;
+    let animacionId = null;
+    let frameBaile = 0;
+
+    // --- ELEMENTOS DOM ---
+    const canvas = document.getElementById('ahorcadoCanvas');
+    const ctx = canvas.getContext('2d');
+    const categorySelect = document.getElementById('categorySelect');
+    const wordDisplay = document.getElementById('wordDisplay');
+    const statusMessage = document.getElementById('statusMessage');
+    const keyboardEl = document.getElementById('keyboard');
+    const resetBtn = document.getElementById('resetBtn');
+    const soundBtn = document.getElementById('soundBtn');
+
+    // --- SISTEMA DE AUDIO SINTETIZADO (Web Audio API) ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function reproducirTono(freq, tipo, duracion) {
+      if (!sonidoActivo) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = tipo;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duracion);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duracion);
+      } catch (e) {}
+    }
+
+    function sonidoAcierto() {
+      reproducirTono(523.25, 'sine', 0.15); // C5
+      setTimeout(() => reproducirTono(659.25, 'sine', 0.2), 100); // E5
+    }
+
+    function sonidoError() {
+      reproducirTono(180, 'sawtooth', 0.25);
+    }
+
+    function sonidoVictoria() {
+      const notas = [261, 329, 392, 523, 659, 783];
+      notas.forEach((n, i) => {
+        setTimeout(() => reproducirTono(n, 'triangle', 0.2), i * 80);
+      });
+    }
+
+    function sonidoDerrota() {
+      reproducirTono(200, 'sawtooth', 0.3);
+      setTimeout(() => reproducirTono(150, 'sawtooth', 0.4), 250);
+      setTimeout(() => reproducirTono(100, 'sawtooth', 0.5), 500);
+    }
+
+    // Toggle Sonido
+    soundBtn.addEventListener('click', () => {
+      sonidoActivo = !sonidoActivo;
+      soundBtn.innerText = sonidoActivo ? "🔊 Sonido" : "🔇 Silencio";
+      soundBtn.style.opacity = sonidoActivo ? "1" : "0.5";
+    });
+
+    // --- DIBUJO DEL CANVAS (HORCA Y CALAVERA NEÓN) ---
+
+    function limpiarCanvas() {
+      if (animacionId) cancelAnimationFrame(animacionId);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function dibujarHorca() {
+      ctx.strokeStyle = '#00f0ff'; // Cian neón
+      ctx.lineWidth = 4;
+      ctx.shadowColor = '#00f0ff';
+      ctx.shadowBlur = 10;
+      ctx.lineCap = 'round';
+
+      // Base
+      ctx.beginPath();
+      ctx.moveTo(30, 330);
+      ctx.lineTo(150, 330);
+      ctx.stroke();
+
+      // Poste vertical
+      ctx.beginPath();
+      ctx.moveTo(70, 330);
+      ctx.lineTo(70, 40);
+      ctx.stroke();
+
+      // Travesaño superior
+      ctx.beginPath();
+      ctx.moveTo(68, 40);
+      ctx.lineTo(200, 40);
+      ctx.stroke();
+
+      // Soporte diagonal
+      ctx.beginPath();
+      ctx.moveTo(70, 90);
+      ctx.lineTo(120, 40);
+      ctx.stroke();
+
+      // Cuerda y Nudo visible
+      if (errores >= 1) {
+        ctx.strokeStyle = '#ffea00'; // Amarillo neón
+        ctx.shadowColor = '#ffea00';
+        ctx.shadowBlur = 8;
+        
+        // Cuerda
+        ctx.beginPath();
+        ctx.moveTo(200, 40);
+        ctx.lineTo(200, 80);
+        ctx.stroke();
+
+        // Nudo de la horca
+        ctx.beginPath();
+        ctx.arc(200, 83, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffea00';
+        ctx.fill();
+      }
+    }
+
+    function dibujarCalavera(x, y, conLengua, conX) {
+      ctx.strokeStyle = '#00ff66'; // Verde neón
+      ctx.fillStyle = '#00ff66';
+      ctx.shadowColor = '#00ff66';
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 3;
+
+      // Contorno de la cabeza (Calavera)
+      ctx.beginPath();
+      ctx.arc(x, y, 22, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Mandíbula inferior
+      ctx.beginPath();
+      ctx.rect(x - 12, y + 14, 24, 10);
+      ctx.stroke();
+
+      // Dientes
+      ctx.beginPath();
+      ctx.moveTo(x - 6, y + 14); ctx.lineTo(x - 6, y + 24);
+      ctx.moveTo(x, y + 14);      ctx.lineTo(x, y + 24);
+      ctx.moveTo(x + 6, y + 14); ctx.lineTo(x + 6, y + 24);
+      ctx.stroke();
+
+      // Ojos
+      if (conX) {
+        // Ojos tipo 'X' (Derrota)
+        ctx.strokeStyle = '#ff007f';
+        ctx.shadowColor = '#ff007f';
+        // Izquierdo
+        ctx.beginPath();
+        ctx.moveTo(x - 12, y - 8); ctx.lineTo(x - 4, y);
+        ctx.moveTo(x - 4, y - 8); ctx.lineTo(x - 12, y);
+        ctx.stroke();
+        // Derecho
+        ctx.beginPath();
+        ctx.moveTo(x + 4, y - 8); ctx.lineTo(x + 12, y);
+        ctx.moveTo(x + 12, y - 8); ctx.lineTo(x + 4, y);
+        ctx.stroke();
+      } else {
+        // Ojos normales vacíos de calavera
+        ctx.beginPath();
+        ctx.arc(x - 8, y - 4, 5, 0, Math.PI * 2);
+        ctx.arc(x + 8, y - 4, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Nariz (triángulo invertido)
+      ctx.beginPath();
+      ctx.moveTo(x, y + 4);
+      ctx.lineTo(x - 3, y + 9);
+      ctx.lineTo(x + 3, y + 9);
+      ctx.closePath();
+      ctx.fill();
+
+      // Lengua afuera (Derrota)
+      if (conLengua) {
+        ctx.fillStyle = '#ff007f'; // Rosa neón
+        ctx.shadowColor = '#ff007f';
+        ctx.beginPath();
+        ctx.ellipse(x + 8, y + 22, 6, 12, Math.PI / 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function dibujarCuerpo(x, y, numErrores) {
+      ctx.strokeStyle = '#00ff66';
+      ctx.shadowColor = '#00ff66';
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 3;
+
+      // Torso / Columna (Error 3)
+      if (numErrores >= 3) {
+        ctx.beginPath();
+        ctx.moveTo(x, y + 24);
+        ctx.lineTo(x, y + 100);
+        ctx.stroke();
+
+        // Costillas
+        ctx.beginPath();
+        ctx.moveTo(x - 12, y + 40); ctx.lineTo(x + 12, y + 40);
+        ctx.moveTo(x - 10, y + 55); ctx.lineTo(x + 10, y + 55);
+        ctx.moveTo(x - 8, y + 70);  ctx.lineTo(x + 8, y + 70);
+        ctx.stroke();
+      }
+
+      // Brazo Izquierdo (Error 4)
+      if (numErrores >= 4) {
+        ctx.beginPath();
+        ctx.moveTo(x, y + 40);
+        ctx.lineTo(x - 28, y + 70);
+        ctx.stroke();
+      }
+
+      // Brazo Derecho (Error 5)
+      if (numErrores >= 5) {
+        ctx.beginPath();
+        ctx.moveTo(x, y + 40);
+        ctx.lineTo(x + 28, y + 70);
+        ctx.stroke();
+      }
+
+      // Piernas (Error 6)
+      if (numErrores >= 6) {
+        // Pierna Izq
+        ctx.beginPath();
+        ctx.moveTo(x, y + 100);
+        ctx.lineTo(x - 22, y + 150);
+        ctx.stroke();
+        // Pierna Der
+        ctx.beginPath();
+        ctx.moveTo(x, y + 100);
+        ctx.lineTo(x + 22, y + 150);
+        ctx.stroke();
+      }
+    }
+
+    function dibujarBocadilloTexto(x, y, texto, color) {
+      ctx.fillStyle = '#12121c';
+      ctx.strokeStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = 2;
+
+      // Globito
+      ctx.beginPath();
+      ctx.roundRect(x, y, 100, 40, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // Texto
+      ctx.fillStyle = color;
+      ctx.font = 'bold 16px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(texto, x + 50, y + 20);
+    }
+
+    function renderizarAhorcado() {
+      limpiarCanvas();
+      dibujarHorca();
+
+      if (errores >= 2) {
+        let esDerrota = errores >= maxErrores;
+        dibujarCalavera(200, 105, esDerrota, esDerrota);
+        dibujarCuerpo(200, 105, errores);
+
+        if (esDerrota) {
+          dibujarBocadilloTexto(210, 40, "¡Urggh!", "#ff007f");
+        }
+      }
+    }
+
+    // --- ANIMACIÓN DE BAILE SI GANA ---
+    function animarBaileVictoria() {
+      limpiarCanvas();
+      
+      // Dibujar la horca sin cuerda (salvado)
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 4;
+      ctx.shadowColor = '#00f0ff';
+      ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.moveTo(30, 330); ctx.lineTo(150, 330); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(70, 330); ctx.lineTo(70, 40); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(68, 40); ctx.lineTo(200, 40); ctx.stroke();
+
+      // Movimientos del baile
+      frameBaile += 0.12;
+      let offsetX = Math.sin(frameBaile) * 20;
+      let offsetY = Math.abs(Math.cos(frameBaile)) * -15;
+      let posX = 200 + offsetX;
+      let posY = 200 + offsetY;
+
+      // Calavera sonriente bailando
+      dibujarCalavera(posX, posY, false, false);
+
+      // Cuerpo bailando
+      ctx.strokeStyle = '#00ff66';
+      ctx.shadowColor = '#00ff66';
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 3;
+
+      // Columna
+      ctx.beginPath();
+      ctx.moveTo(posX, posY + 24);
+      ctx.lineTo(posX, posY + 80);
+      ctx.stroke();
+
+      // Brazos arriba celebrando
+      let brazoY = Math.sin(frameBaile * 2) * 10;
+      ctx.beginPath();
+      ctx.moveTo(posX, posY + 35);
+      ctx.lineTo(posX - 30, posY + 10 + brazoY);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(posX, posY + 35);
+      ctx.lineTo(posX + 30, posY + 10 - brazoY);
+      ctx.stroke();
+
+      // Piernas bailando
+      ctx.beginPath();
+      ctx.moveTo(posX, posY + 80);
+      ctx.lineTo(posX - 20, posY + 120);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(posX, posY + 80);
+      ctx.lineTo(posX + 20 + Math.sin(frameBaile) * 10, posY + 120);
+      ctx.stroke();
+
+      // Bocadillo "¡Ja, ja, ja!"
+      dibujarBocadilloTexto(posX - 50, posY - 50, "¡Ja, ja, ja!", "#ffea00");
+
+      if (juegoTerminado) {
+        animacionId = requestAnimationFrame(animarBaileVictoria);
+      }
+    }
+
+    // --- LÓGICA DEL JUEGO ---
+
+    function iniciarJuego() {
+      categoriaActual = categorySelect.value;
+      const listaPalabras = PALABRAS[categoriaActual] || PALABRAS.general;
+      palabraSecreta = listaPalabras[Math.floor(Math.random() * listaPalabras.length)];
+
+      letrasAdivinadas.clear();
+      errores = 0;
+      juegoTerminado = false;
+
+      statusMessage.innerText = "";
+      statusMessage.style.color = "#fff";
+
+      renderizarPalabra();
+      crearTeclado();
+      renderizarAhorcado();
+    }
+
+    function renderizarPalabra() {
+      wordDisplay.innerHTML = "";
+      let haGanado = true;
+
+      for (let letra of palabraSecreta) {
+        const slot = document.createElement('div');
+        slot.className = 'letter-slot';
+
+        if (letrasAdivinadas.has(letra)) {
+          slot.innerText = letra;
+        } else {
+          slot.innerText = "";
+          haGanado = false;
+        }
+
+        wordDisplay.appendChild(slot);
+      }
+
+      if (haGanado && !juegoTerminado) {
+        juegoTerminado = true;
+        statusMessage.innerText = "¡FELICIDADES! ¡TE HAS SALVADO!";
+        statusMessage.style.color = "var(--neon-green)";
+        desactivarTeclado();
+        sonidoVictoria();
+        animarBaileVictoria();
+      }
+    }
+
+    function procesarIntento(letra, btnElement) {
+      if (juegoTerminado || letrasAdivinadas.has(letra)) return;
+
+      letrasAdivinadas.add(letra);
+
+      if (palabraSecreta.includes(letra)) {
+        if (btnElement) btnElement.classList.add('correct');
+        sonidoAcierto();
+        renderizarPalabra();
+      } else {
+        errores++;
+        if (btnElement) btnElement.classList.add('wrong');
+        sonidoError();
+        renderizarAhorcado();
+
+        if (errores >= maxErrores) {
+          juegoTerminado = true;
+          statusMessage.innerText = `¡AHORCADO! La palabra era: ${palabraSecreta}`;
+          statusMessage.style.color = "var(--neon-pink)";
+          desactivarTeclado();
+          sonidoDerrota();
+        }
+      }
+
+      if (btnElement) btnElement.disabled = true;
+    }
+
+    function crearTeclado() {
+      keyboardEl.innerHTML = "";
+      const abecedario = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
+
+      abecedario.forEach(letra => {
+        const btn = document.createElement('button');
+        btn.className = 'key-btn';
+        btn.innerText = letra;
+        btn.addEventListener('click', () => procesarIntento(letra, btn));
+        keyboardEl.appendChild(btn);
+      });
+    }
+
+    function desactivarTeclado() {
+      const botones = keyboardEl.querySelectorAll('.key-btn');
+      botones.forEach(btn => btn.disabled = true);
+    }
+
+    // Detección de Teclado Físico
+    window.addEventListener('keydown', (e) => {
+      if (juegoTerminado) return;
+      let tecla = e.key.toUpperCase();
+      if (tecla === 'Ñ' || (tecla >= 'A' && tecla <= 'Z' && tecla.length === 1)) {
+        const botones = Array.from(keyboardEl.querySelectorAll('.key-btn'));
+        const btnCoincidente = botones.find(b => b.innerText === tecla);
+        if (btnCoincidente && !btnCoincidente.disabled) {
+          procesarIntento(tecla, btnCoincidente);
+        }
+      }
+    });
+
+    // Eventos
+    categorySelect.addEventListener('change', iniciarJuego);
+    resetBtn.addEventListener('click', iniciarJuego);
+
+    // Iniciar automáticamente al cargar
+    iniciarJuego();
+  </script>
+</body>
+</html>
